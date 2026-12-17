@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Nav from '../components/Nav'
 import AvatarFigure from '../components/AvatarFigure'
+import Avatar3D from '../components/Avatar3D'
 import LookCard from '../components/LookCard'
 import GlassCard, { StatRow } from '../components/GlassCard'
 import Rack from '../components/Rack'
@@ -85,18 +86,8 @@ export default function Landing() {
 
           {/* avatar stepping out */}
           <div className="relative order-2 flex justify-center">
-            <div key={`${profile.universe}-${index}`} className="animate-[stepOut_900ms_cubic-bezier(.2,.8,.2,1)]">
-              <AvatarFigure
-                look={current.look}
-                universe={profile.universe}
-                skin={profile.skinTone}
-                heightCm={profile.heightCm}
-                weightKg={profile.weightKg}
-                photo={profile.photo}
-                pose="stride"
-                walking
-                className="h-[440px] w-[176px] md:h-[560px] md:w-[224px]"
-              />
+            <div className="animate-[stepOut_900ms_cubic-bezier(.2,.8,.2,1)]">
+              <Avatar3D look={current.look} profile={profile} motion="walk" interactive className="h-[440px] w-[230px] md:h-[560px] md:w-[290px]" />
             </div>
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-serif text-lg italic text-muted">
               “{current.name}”

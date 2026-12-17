@@ -1,14 +1,14 @@
 // ─────────────────────────────────────────────────────────────
-// Avatar setup: photo + height + weight + skin tone.
+// Avatar setup: photo + height + weight + skin tone + hair.
 // Every control updates the profile immediately, so the avatar on
 // the right reacts live (that's "controlled inputs" in React).
 // ─────────────────────────────────────────────────────────────
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Nav from '../components/Nav'
-import AvatarFigure from '../components/AvatarFigure'
+import Avatar3D from '../components/Avatar3D'
 import GlassCard, { StatRow } from '../components/GlassCard'
-import { SKIN_TONES, useProfile } from '../context/ProfileContext'
+import { HAIR_COLORS, HAIR_STYLES, SKIN_TONES, useProfile } from '../context/ProfileContext'
 import { demoLooks } from '../lib/demoLooks'
 
 // Shrink the uploaded photo to a small square before saving it.
@@ -36,6 +36,7 @@ export default function AvatarSetup() {
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [photoError, setPhotoError] = useState('')
+  const [mapping, setMapping] = useState(false)
   const look = demoLooks(profile.universe)[0].look
 
   async function onPhoto(file: File | undefined) {
@@ -45,6 +46,20 @@ export default function AvatarSetup() {
       update({ photo: await resizeImage(file) })
     } catch (e) {
       setPhotoError(e instanceof Error ? e.message : 'Could not use that photo')
+      return
+    }
+    // Build the 3D face. The face model is big, so it's only loaded here,
+    // the first time someone uploads a photo.
+    setMapping(true)
+    try {
+      const { captureFace } = await import('../lib/faceCapture')
+      const face = await captureFace(file)
+      update({ face, skinTone: face.skin }) // body skin now matches the photo
+    } catch (e) {
+      update({ face: null })
+      setPhotoError(e instanceof Error ? e.message : 'Could not map your face from that photo')
+    } finally {
+      setMapping(false)
     }
   }
 
@@ -79,7 +94,7 @@ export default function AvatarSetup() {
 
             {/* photo */}
             <div>
-              <p className={label}>Face photo</p>
+              <p className={label}>Your face</p>
               <div className="mt-3 flex items-center gap-4">
                 <button
                   onClick={() => fileRef.current?.click()}
@@ -89,10 +104,14 @@ export default function AvatarSetup() {
                   {profile.photo ? <img src={profile.photo} alt="" className="h-full w-full object-cover" /> : '+'}
                 </button>
                 <div className="text-sm text-muted">
-                  <p className="text-charcoal">{profile.photo ? 'Looking good.' : 'Upload a clear, front-facing photo.'}</p>
-                  <p className="text-xs">It's used as your avatar's face. Full photo-to-avatar generation comes with the backend.</p>
-                  {profile.photo && (
-                    <button onClick={() => update({ photo: null })} className="mt-1 text-xs text-terracotta underline-offset-4 hover:underline">Remove photo</button>
+                  <p className="text-charcoal">
+                    {mapping ? 'Mapping your face in 3D…' : profile.face ? 'Your face is on the avatar.' : 'Upload a clear, front-facing photo.'}
+                  </p>
+                  <p className="text-xs">
+                    Look straight at the camera, in even light, with hair off your face. The photo is processed in your browser and never uploaded.
+                  </p>
+                  {profile.photo && !mapping && (
+                    <button onClick={() => update({ photo: null, face: null })} className="mt-1 text-xs text-terracotta underline-offset-4 hover:underline">Remove photo</button>
                   )}
                   {photoError && <p className="mt-1 text-xs text-terracotta">{photoError}</p>}
                 </div>
@@ -129,6 +148,37 @@ export default function AvatarSetup() {
                 />
               </div>
             ))}
+
+            {/* hair */}
+            <div>
+              <p className={label}>Hair</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {HAIR_STYLES.map((h) => (
+                  <button
+                    key={h.value}
+                    onClick={() => update({ hairStyle: h.value })}
+                    aria-pressed={profile.hairStyle === h.value}
+                    className={`rounded-full px-4 py-1.5 text-[11px] tracking-[0.12em] uppercase transition ${
+                      profile.hairStyle === h.value ? 'bg-charcoal text-cream' : 'border border-charcoal/15 text-muted hover:text-charcoal'
+                    }`}
+                  >
+                    {h.label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                {HAIR_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => update({ hairColor: c })}
+                    aria-label={`Hair colour ${c}`}
+                    aria-pressed={profile.hairColor === c}
+                    className={`h-8 w-8 rounded-full border-2 transition ${profile.hairColor === c ? 'scale-110 border-terracotta' : 'border-white hover:scale-105'}`}
+                    style={{ background: c }}
+                  />
+                ))}
+              </div>
+            </div>
 
             {/* skin tone */}
             <div>
@@ -168,16 +218,7 @@ export default function AvatarSetup() {
         {/* ── live preview ── */}
         <section className="relative flex min-h-[560px] items-center justify-center rounded-[32px] bg-gradient-to-b from-[#efe6d8] to-[#e2d4bf]">
           <div className="absolute inset-x-0 bottom-0 h-1/3 rounded-b-[32px] bg-gradient-to-t from-[#d9c8b0]/60 to-transparent" />
-          <AvatarFigure
-            look={look}
-            universe={profile.universe}
-            skin={profile.skinTone}
-            heightCm={profile.heightCm}
-            weightKg={profile.weightKg}
-            photo={profile.photo}
-            walking
-            className="relative h-[500px] w-[200px]"
-          />
+          <Avatar3D look={look} profile={profile} interactive className="relative h-[500px] w-[300px]" />
           <GlassCard label="Body profile" className="absolute right-4 top-6 w-44 md:right-8">
             <StatRow name="Height" value={profile.heightCm} unit="cm" />
             <StatRow name="Weight" value={profile.weightKg} unit="kg" />

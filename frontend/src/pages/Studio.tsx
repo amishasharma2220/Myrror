@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Nav from '../components/Nav'
-import AvatarFigure from '../components/AvatarFigure'
+import Avatar3D from '../components/Avatar3D'
 import LookCard, { ScoreRing } from '../components/LookCard'
 import GlassCard, { StatRow } from '../components/GlassCard'
 import Rack from '../components/Rack'
@@ -159,16 +159,8 @@ export default function Studio() {
           {/* centre: avatar on a plinth */}
           <div className="relative order-1 flex justify-center md:order-2">
             <div className="absolute bottom-10 h-16 w-56 rounded-[50%] bg-gradient-to-b from-[#e7dccb] to-[#d8c7ae] blur-[1px]" />
-            <AvatarFigure
-              look={look}
-              universe={profile.universe}
-              skin={profile.skinTone}
-              heightCm={profile.heightCm}
-              weightKg={profile.weightKg}
-              photo={profile.photo}
-              walking
-              className="relative h-[480px] w-[192px] md:h-[540px] md:w-[216px]"
-            />
+            <Avatar3D look={look} profile={profile} interactive className="relative h-[480px] w-[260px] md:h-[540px] md:w-[300px]" />
+            <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap text-[9px] tracking-[0.25em] uppercase text-muted/70">↔ Drag to turn</span>
             <div className="absolute -bottom-4 flex gap-2">
               <button onClick={surprise} className="whitespace-nowrap rounded-full border border-charcoal/15 bg-white/80 px-4 py-2 text-[10px] tracking-[0.18em] uppercase text-charcoal backdrop-blur hover:bg-white">
                 ✦ Surprise me

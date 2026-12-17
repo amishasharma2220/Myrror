@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import AvatarFigure from './AvatarFigure'
+import Avatar3D from './Avatar3D'
 import GlassCard from './GlassCard'
 import { ScoreRing } from './LookCard'
 import { useProfile } from '../context/ProfileContext'
@@ -48,18 +48,8 @@ export default function AuthLayout({ eyebrow, title, subtitle, children }: AuthL
         </span>
         <div aria-hidden="true" className="absolute bottom-[9%] hidden h-16 w-72 rounded-[50%] bg-[#cdb89a]/60 blur-sm lg:block" />
 
-        <div key={`${profile.universe}-${i}`} className="relative animate-[stepOut_800ms_cubic-bezier(.2,.8,.2,1)]">
-          <AvatarFigure
-            look={current.look}
-            universe={profile.universe}
-            skin={profile.skinTone}
-            heightCm={profile.heightCm}
-            weightKg={profile.weightKg}
-            photo={profile.photo}
-            pose="stride"
-            walking
-            className="h-52 w-20 lg:h-[520px] lg:w-[208px]"
-          />
+        <div className="relative animate-[stepOut_800ms_cubic-bezier(.2,.8,.2,1)]">
+          <Avatar3D look={current.look} profile={profile} motion="walk" className="h-52 w-28 lg:h-[520px] lg:w-[280px]" />
         </div>
 
         {/* floating cards (desktop only) */}

@@ -8,27 +8,43 @@
 // ─────────────────────────────────────────────────────────────
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { HairStyle } from '../lib/avatar3d'
+import type { FaceData } from '../lib/faceCapture'
 
 export type Universe = 'women' | 'men'
 
 export interface Profile {
   name: string
   photo: string | null // data URL from the uploaded image
+  face: FaceData | null // 3D face made from the photo (see lib/faceCapture.ts)
   heightCm: number
   weightKg: number
   skinTone: string // hex
+  hairStyle: HairStyle
+  hairColor: string // hex
   universe: Universe
   created: boolean // has the user finished avatar setup?
 }
+
+export const HAIR_STYLES: { value: HairStyle; label: string }[] = [
+  { value: 'long', label: 'Long' },
+  { value: 'bob', label: 'Bob' },
+  { value: 'bun', label: 'Bun' },
+  { value: 'short', label: 'Short' },
+]
+export const HAIR_COLORS = ['#1c1512', '#3b2417', '#6b4226', '#8a3b22', '#c9a25e', '#9b9b9b']
 
 export const SKIN_TONES = ['#f3d6c1', '#e8bf9f', '#d6a07a', '#bd8460', '#9a6444', '#6f4630', '#4a2e20']
 
 const DEFAULT_PROFILE: Profile = {
   name: '',
   photo: null,
+  face: null,
   heightCm: 163,
   weightKg: 56,
   skinTone: '#d6a07a',
+  hairStyle: 'long',
+  hairColor: '#1c1512',
   universe: 'women',
   created: false,
 }
